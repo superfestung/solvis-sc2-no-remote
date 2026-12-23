@@ -307,7 +307,18 @@ Home Assistant will automatically discover the device as a new ESPHome integrati
 * *Solution:* The firmware automatically filters for the header `0x55 0xAA 0x05`. Unconnected sensors (e.g., free inputs S14/S15) return the value `0x8000` or $>150\,^\circ\text{C}$ and are automatically ignored as invalid (`NAN`) by the lambda.
 
 
-
 ### Q4: Can the ESP32 damage the heating controller?
 
 * **Answer:** **No**, as long as Pin 3 (+12V) remains isolated. Because the RS485 modules are wired as pure receivers via the fixed GND bridge on DE/RE, the transceiver outputs never switch to transmit mode. The SC-2 bus is tapped purely with high impedance.
+
+Impressions:
+
+<img width="969" height="401" alt="image" src="https://github.com/user-attachments/assets/70f8fadb-dbac-43df-b539-f5722b33b347" />
+
+<img width="418" height="836" alt="image" src="https://github.com/user-attachments/assets/d300f5c0-fd72-401b-bd53-d7acc71b0244" />
+
+<img width="415" height="834" alt="image" src="https://github.com/user-attachments/assets/ea62a642-1fb9-4949-8e83-515225819160" />
+
+<img width="420" height="208" alt="image" src="https://github.com/user-attachments/assets/47288902-d2aa-48cd-bded-8827b921718b" />
+
+
