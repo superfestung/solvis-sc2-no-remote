@@ -1,0 +1,564 @@
+esphome:
+  name: solvis-sc2
+  friendly_name: Solvis SC2 Controller
+  includes:
+    - solvis_spi_sniffer.h
+  on_boot:
+    priority: 800.0
+    then:
+      - lambda: |-
+          SolvisSPISniffer::init();
+
+esp32:
+  board: esp32dev
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+    advanced:
+      sram1_as_iram: true
+
+logger:
+  baud_rate: 115200
+  level: DEBUG
+
+api:
+
+ota:
+  - platform: esphome
+    password: !secret solvis_sc2__api_ecnryptmal_key
+
+wifi:
+  ssid: "Chicken"
+  password: !secret wifi_password
+  fast_connect: true
+
+globals:
+  - id: sc2_frame_counter
+    type: int
+    initial_value: "0"
+
+binary_sensor:
+  - platform: template
+    name: "Solvis A1 (Solarpumpe)"
+    id: sc2_a1
+    device_class: running
+    icon: "mdi:solar-power"
+
+  - platform: template
+    name: "Solvis A2 (Warmwasserpumpe)"
+    id: sc2_a2
+    device_class: running
+    icon: "mdi:water-boiler"
+
+  - platform: template
+    name: "Solvis A3 (Pumpe HK1)"
+    id: sc2_a3
+    device_class: running
+    icon: "mdi:pump"
+
+  - platform: template
+    name: "Solvis A4 (Pumpe HK2)"
+    id: sc2_a4
+    device_class: running
+    icon: "mdi:pump"
+
+  - platform: template
+    name: "Solvis A5 (Zirkulationspumpe)"
+    id: sc2_a5
+    device_class: running
+    icon: "mdi:pump"
+
+  - platform: template
+    name: "Solvis A6 (Pumpe HK3)"
+    id: sc2_a6
+    device_class: running
+    icon: "mdi:pump"
+
+  - platform: template
+    name: "Solvis A7 (Solarpumpe 2)"
+    id: sc2_a7
+    device_class: running
+    icon: "mdi:solar-power"
+
+  - platform: template
+    name: "Solvis A8 (Mischer HK1 Auf)"
+    id: sc2_a8
+    icon: "mdi:valve-open"
+
+  - platform: template
+    name: "Solvis A9 (Mischer HK1 Zu)"
+    id: sc2_a9
+    icon: "mdi:valve-closed"
+
+  - platform: template
+    name: "Solvis A10 (Mischer HK2 Auf)"
+    id: sc2_a10
+    icon: "mdi:valve-open"
+
+  - platform: template
+    name: "Solvis A11 (Mischer HK2 Zu)"
+    id: sc2_a11
+    icon: "mdi:valve-closed"
+
+  - platform: template
+    name: "Solvis A12 (Brenner)"
+    id: sc2_a12
+    device_class: running
+    icon: "mdi:fire"
+
+  - platform: template
+    name: "Solvis A13 (Pumpe Kamin / Holzkessel)"
+    id: sc2_a13
+    device_class: running
+    icon: "mdi:pump"
+
+  - platform: template
+    name: "Solvis A14 (Störung)"
+    id: sc2_a14
+    device_class: problem
+    icon: "mdi:alert-circle"
+
+sensor:
+  - platform: template
+    name: "Solvis S01 (Speicher oben)"
+    id: sc2_s01
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S02 (Warmwasser)"
+    id: sc2_s02
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S03 (Speicherreferenz)"
+    id: sc2_s03
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S04 (Puffer oben)"
+    id: sc2_s04
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S05 (Solar Vorlauf)"
+    id: sc2_s05
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S06 (Solar Rücklauf)"
+    id: sc2_s06
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S08 (Kollektor)"
+    id: sc2_s08
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S09 (Puffer unten)"
+    id: sc2_s09
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S10 (Außentemperatur)"
+    id: sc2_s10
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S11 (Zirkulation)"
+    id: sc2_s11
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S12 (Vorlauf HK1)"
+    id: sc2_s12
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S13 (Vorlauf HK2)"
+    id: sc2_s13
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S16 (Kessel / Ofen)"
+    id: sc2_s16
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S17 (Volumenstrom Solar)"
+    id: sc2_s17
+    unit_of_measurement: "l/h"
+    accuracy_decimals: 0
+    icon: "mdi:water-boiler-auto"
+    state_class: measurement
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis S18 (Volumenstrom Warmwasser)"
+    id: sc2_s18
+    unit_of_measurement: "l/min"
+    accuracy_decimals: 1
+    icon: "mdi:water-pump"
+    state_class: measurement
+    update_interval: 60s
+
+  # ==============================================================================
+  # BETRIEBSSTUNDEN & ZÄHLER
+  # ==============================================================================
+  - platform: template
+    name: "Solvis Brenner Laufzeit"
+    id: sc2_burner_hours
+    unit_of_measurement: "h"
+    accuracy_decimals: 0
+    device_class: duration
+    state_class: total_increasing
+    icon: "mdi:clock-outline"
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis Brenner Starts"
+    id: sc2_burner_starts
+    accuracy_decimals: 0
+    state_class: total_increasing
+    icon: "mdi:counter"
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis Kaminofen Leistung"
+    id: sc2_kamin_power
+    unit_of_measurement: "kW"
+    accuracy_decimals: 2
+    device_class: power
+    state_class: measurement
+    icon: "mdi:fireplace"
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis Gasbrenner Leistung"
+    id: sc2_burner_power
+    unit_of_measurement: "kW"
+    accuracy_decimals: 1
+    device_class: power
+    state_class: measurement
+    icon: "mdi:fire"
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis Solar Leistung"
+    id: sc2_solar_power
+    unit_of_measurement: "kW"
+    accuracy_decimals: 2
+    device_class: power
+    state_class: measurement
+    icon: "mdi:solar-power-variant"
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis Solar Laufzeit"
+    id: sc2_solar_hours
+    unit_of_measurement: "h"
+    accuracy_decimals: 0
+    device_class: duration
+    state_class: total_increasing
+    icon: "mdi:solar-power"
+    update_interval: 60s
+
+  - platform: template
+    name: "Solvis Solar Ertrag"
+    id: sc2_solar_yield
+    unit_of_measurement: "kWh"
+    accuracy_decimals: 0
+    device_class: energy
+    state_class: total_increasing
+    icon: "mdi:lightning-bolt"
+    update_interval: 60s
+
+  - platform: template
+    name: "SC2 Frames / s"
+    id: sc2_fps
+    unit_of_measurement: "fps"
+    accuracy_decimals: 0
+    update_interval: 2s
+    lambda: |-
+      static int last_count = 0;
+      int current = id(sc2_frame_counter);
+      int fps = (current - last_count) / 2;
+      last_count = current;
+      return fps;
+
+  - platform: template
+    name: "SC2 Letzter Subtyp"
+    id: sc2_subtyp
+    icon: "mdi:numeric"
+    accuracy_decimals: 0
+
+text_sensor:
+  - platform: template
+    name: "Solvis S07 (Solardruck Status)"
+    id: sc2_s07_status
+    icon: "mdi:gauge"
+
+  - platform: template
+    name: "SC2 Status Hex"
+    id: sc2_status_hex
+    icon: "mdi:code-braces"
+
+  - platform: template
+    name: "SC2 Telemetrie 89B Hex"
+    id: sc2_89b_hex
+    icon: "mdi:code-brackets"
+
+# ==============================================================================
+# PASSIVER SPI-SLAVE SNIFFER (POLLING)
+# ==============================================================================
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          static bool init_done = false;
+          if (!init_done) {
+            SolvisSPISniffer::init();
+            init_done = true;
+          }
+
+          // Zyklischer Heartbeat alle 2s
+          static uint32_t last_diag_ms = 0;
+          uint32_t now_ms = millis();
+          if (now_ms - last_diag_ms >= 2000) {
+            last_diag_ms = now_ms;
+            ESP_LOGI("SC2_DIAG", "SPI Sniffer: CLK=%u | MOSI=%u | Frames=%d", 
+                     SolvisSPISniffer::isr_clk_count, SolvisSPISniffer::isr_mosi_count, id(sc2_frame_counter));
+          }
+
+          if (SolvisSPISniffer::has_new_frame()) {
+            std::vector<uint8_t> frame = SolvisSPISniffer::get_last_frame();
+            id(sc2_frame_counter)++;
+
+            // 1. Suche Sync-Header 0x55 0xAA
+            int sync_idx = -1;
+            for (size_t i = 0; i + 1 < frame.size(); i++) {
+              if (frame[i] == 0x55 && frame[i+1] == 0xAA) {
+                sync_idx = i;
+                break;
+              }
+            }
+
+            if (sync_idx >= 0 && (frame.size() - sync_idx) >= 40) {
+              const uint8_t* p = &frame[sync_idx];
+              size_t rem = frame.size() - sync_idx;
+
+              // Hex Dump publishen
+              std::string hex = "";
+              char bstr[4];
+              for (size_t i = 0; i < std::min((size_t)90, rem); i++) {
+                snprintf(bstr, sizeof(bstr), "%02X ", p[i]);
+                hex += bstr;
+              }
+              id(sc2_status_hex).publish_state(hex);
+              id(sc2_89b_hex).publish_state(hex);
+
+              // Subtyp prüfen
+              id(sc2_subtyp).publish_state(p[7]);
+
+              // FILTER: Nur echte Telemetrie-Pakete (55 AA 05 05...) verarbeiten
+              if (p[2] == 0x05) {
+                auto get_val = [&](size_t idx) -> float {
+                  if (idx + 1 < rem) {
+                    int16_t v = (int16_t)(p[idx] | (p[idx+1] << 8));
+                    if (v > -300 && v < 1500) return v / 10.0f;
+                  }
+                  return NAN;
+                };
+
+                float s01 = get_val(11); // S01 Speicher oben
+                float s02 = get_val(13); // S02 Warmwasser
+                float s03 = get_val(15); // S03 Speicherreferenz
+                float s04 = get_val(17); // S04 Puffer oben
+                float s05 = get_val(19); // S05 Solar Vorlauf
+                float s06 = get_val(21); // S06 Solar Rücklauf
+                float s08 = get_val(25); // S08 Kollektor (Dach)
+                float s09 = get_val(27); // S09 Puffer unten
+                float s10 = get_val(29); // S10 Außentemperatur
+                float s11 = get_val(31); // S11 Zirkulation
+                float s12 = get_val(33); // S12 Vorlauf HK1
+                float s13 = get_val(35); // S13 Vorlauf HK2
+                float s16 = get_val(41); // S16 Kessel / Ofen
+
+                if (!isnan(s01)) id(sc2_s01).publish_state(s01);
+                if (!isnan(s02)) id(sc2_s02).publish_state(s02);
+                if (!isnan(s03)) id(sc2_s03).publish_state(s03);
+                if (!isnan(s04)) id(sc2_s04).publish_state(s04);
+                if (!isnan(s05)) id(sc2_s05).publish_state(s05);
+                if (!isnan(s06)) id(sc2_s06).publish_state(s06);
+                if (!isnan(s08)) id(sc2_s08).publish_state(s08);
+                if (!isnan(s09)) id(sc2_s09).publish_state(s09);
+                if (!isnan(s10)) id(sc2_s10).publish_state(s10);
+                if (!isnan(s11)) id(sc2_s11).publish_state(s11);
+                if (!isnan(s12)) id(sc2_s12).publish_state(s12);
+                if (!isnan(s13)) id(sc2_s13).publish_state(s13);
+                if (!isnan(s16)) id(sc2_s16).publish_state(s16);
+
+                                // S17 Volumenstrom Solar (Index 45-46 in l/h)
+                float v_solar = 0.0f;
+                if (rem > 46) {
+                  uint16_t vs = (uint16_t)(p[45] | (p[46] << 8));
+                  if (vs < 10000) {
+                    v_solar = (float)vs;
+                    id(sc2_s17).publish_state(vs);
+                  }
+                }
+
+                // Solar Leistung (SL): Index 47-48 im SC2 Frame (in W oder 0.1 kW), Fallback thermodynamisch berechnet
+                if (rem > 48) {
+                  uint16_t sl_raw = (uint16_t)(p[47] | (p[48] << 8));
+                  if (sl_raw > 0 && sl_raw < 60000) {
+                    // Falls die SC2 hier Watt oder 0.1 kW liefert (wenn > 500 meist Watt)
+                    float kw = (sl_raw > 500) ? (sl_raw / 1000.0f) : (sl_raw / 10.0f);
+                    id(sc2_solar_power).publish_state(kw);
+                  } else {
+                    // Thermodynamische Berechnung: P = V_dot * c * Delta_T (Solarflüssigkeit ca. 1.05 Wh/(l*K))
+                    if (v_solar > 20.0f && !isnan(s05) && !isnan(s06) && (s05 > s06)) {
+                      float delta_t = s05 - s06;
+                      float kw_calc = (v_solar * delta_t * 1.05f) / 1000.0f;
+                      id(sc2_solar_power).publish_state(kw_calc);
+                    } else {
+                      id(sc2_solar_power).publish_state(0.0f);
+                    }
+                  }
+                }
+
+
+                // S18 Volumenstrom Warmwasser (Index 43-44 in 0.1 l/min)
+                if (rem > 44) {
+                  uint16_t v_flow = (uint16_t)(p[43] | (p[44] << 8));
+                  id(sc2_s18).publish_state(v_flow / 10.0f);
+                }
+
+                // S07 Solardruck Status (0xFEA2 = Kontakt ZU / OK)
+                if (rem > 24) {
+                  if (p[23] == 0xA2 && p[24] == 0xFE) {
+                    id(sc2_s07_status).publish_state("zu");
+                  } else {
+                    id(sc2_s07_status).publish_state("offen");
+                  }
+                }
+
+                // Relais & Ausgänge A1 bis A14 aus dem PWM-Array (Byte 63 bis 76)
+                if (rem >= 77) {
+                  id(sc2_a1).publish_state(p[63] > 0);   // A1 Solarpumpe
+                  id(sc2_a2).publish_state(p[64] > 0);   // A2 Warmwasserpumpe
+                  id(sc2_a3).publish_state(p[65] > 0);   // A3 Pumpe HK1
+                  id(sc2_a4).publish_state(p[66] > 0);   // A4 Pumpe HK2
+                  id(sc2_a5).publish_state(p[67] > 0);   // A5 Zirkulationspumpe
+                  id(sc2_a6).publish_state(p[68] > 0);   // A6 Pumpe HK3
+                  id(sc2_a7).publish_state(p[69] > 0);   // A7 Solarpumpe 2
+                  id(sc2_a8).publish_state(p[70] > 0);   // A8 Mischer HK1 Auf
+                  id(sc2_a9).publish_state(p[71] > 0);   // A9 Mischer HK1 Zu
+                  id(sc2_a10).publish_state(p[72] > 0);  // A10 Mischer HK2 Auf
+                  id(sc2_a11).publish_state(p[73] > 0);  // A11 Mischer HK2 Zu
+                  id(sc2_a12).publish_state(p[74] > 0);  // A12 Brenner
+                  id(sc2_a13).publish_state(p[75] > 0);  // A13 Speicherladepumpe
+                  id(sc2_a14).publish_state(p[76] > 0);  // A14 Störung
+                }
+
+
+                // Kaminofen Leistung (Leda Vida 55 W F, 6 kW Wasser, Alpha1 @ 13W ca. 850 l/h)
+                if (rem >= 77 && p[75] > 0) {
+                  if (!isnan(s16)) {
+                    float t_rl = 50.0f;
+                    if (!isnan(s09) && s09 > 50.0f) t_rl = s09;
+                    float delta_k = s16 - t_rl;
+                    if (delta_k > 0.0f) {
+                      float kw = (850.0f * delta_k * 1.163f) / 1000.0f;
+                      if (kw > 12.0f) kw = 12.0f;
+                      id(sc2_kamin_power).publish_state(kw);
+                    } else {
+                      id(sc2_kamin_power).publish_state(0.0f);
+                    }
+                  }
+                } else {
+                  id(sc2_kamin_power).publish_state(0.0f);
+                }
+
+                // Gasbrenner Leistung (Gas-Max-BW 5-20 kW)
+                if (rem >= 77) {
+                  uint8_t a12_val = p[74];
+                  if (a12_val > 0) {
+                    float p_kw = 5.0f + ((float)a12_val / 100.0f) * 15.0f;
+                    id(sc2_burner_power).publish_state(p_kw);
+                  } else {
+                    id(sc2_burner_power).publish_state(0.0f);
+                  }
+                }
+
+                // Zähler & Betriebsstunden (Byte 77 bis 86)
+                if (rem >= 87) {
+                  uint16_t burner_h = (uint16_t)(p[77] | (p[78] << 8));
+                  uint16_t burner_st = (uint16_t)(p[79] | (p[80] << 8));
+                  uint16_t solar_h = (uint16_t)(p[83] | (p[84] << 8));
+                  uint16_t solar_kwh = (uint16_t)(p[85] | (p[86] << 8));
+
+                  if (burner_h > 0 && burner_h < 65000) id(sc2_burner_hours).publish_state(burner_h);
+                  if (burner_st > 0 && burner_st < 65000) id(sc2_burner_starts).publish_state(burner_st);
+                  if (solar_h > 0 && solar_h < 65000) id(sc2_solar_hours).publish_state(solar_h);
+                  if (solar_kwh > 0 && solar_kwh < 65000) id(sc2_solar_yield).publish_state(solar_kwh);
+                }
+
+                ESP_LOGD("SC2_SYNC", "S01=%.1f S02=%.1f S03=%.1f S04=%.1f S18=%.1f | A2=%d A3=%d A4=%d A12=%d",
+                         s01, s02, s03, s04, (rem > 44 ? (p[43] | (p[44] << 8)) / 10.0f : 0.0f),
+                         (rem >= 77 ? p[64] : 0), (rem >= 77 ? p[65] : 0), (rem >= 77 ? p[66] : 0), (rem >= 77 ? p[74] : 0));
+              }
+            }
+          }
