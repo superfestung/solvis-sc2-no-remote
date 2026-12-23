@@ -1,3 +1,4 @@
+
 # solvic-sc2-no-remote
 Make the standard Variables Inputs and Outputs of a Solvis Heating system availble for Home Assistant via a ESP32 Microcontroller and ESP Home Device Builder
 
@@ -110,52 +111,9 @@ The SC-2 menu must remain permanently set to the following mode:
 
 ## 4. Circuit Diagram, Wiring & Soldering Guide
 
-### 4.1 ASCII Wiring Diagram
+### 4.1 Wiring Diagram
 
-```text
-       SOLVIS CONTROL 2                                   ESP32 NODEMCU
-        (RJ45 Socket)                                       (30-Pin)
-   +-----------------------+                            +---------------+
-   | Pin 1 (White-Orange)  |----+                       |               |
-   | Pin 2 (Orange)        |--+ |                       |               |
-   | Pin 3 (White-Green)   |X | | (12V - ISOLATED!)     |               |
-   | Pin 6 (Green)         |--|-+---------------------> | GND           |
-   | Pin 7 (White-Brown)   |--|-+--+                    | 3V3           |----+
-   | Pin 8 (Brown)         |--+-+--|-+                  |               |    |
-   +-----------------------+  | |  | |                  | GPIO 18 (MOSI)|<+  |
-                              | |  | |                  | GPIO 23 (CLK) |<|-+|
-                              | |  | |                  | GPIO 5  (CS)  | | ||
-                              | |  | |                  +---------------+ | ||
-                              | |  | |                                    | ||
-                              | |  | |                                    | ||
-                        +-----v-v--v-v-----+                              | ||
-                        | A   B    B   A   |                              | ||
-                        |                  |                              | ||
-                        | AYWHP Module 1   |                              | ||
-                        | (Data / MOSI)    |                              | ||
-                        | VCC  GND  RO  DI |                              | ||
-                        +--+----+---+---+--+                              | ||
-                           |    |   |   |                                 | ||
-                           |    +---|---|----+                            | ||
-                           |        |   |    | (DE/RE bridge to GND)      | ||
-                           |        +---+----+                            | ||
-                           |            |                                 | ||
-                           |            +---------------------------------+ ||
-                           |                                                ||
-                        +--+----+---+---+--+                                ||
-                        | VCC  GND  RO  DI |                                ||
-                        | (Clock / CLK)    |                                ||
-                        | AYWHP Module 2   |                                ||
-                        | A   B    B   A   |                                ||
-                        +-----^-^--^-^-----+                                ||
-                              | |  | |                                      ||
-                              +-+--+-+ (Input from RJ45 Pin 7/8)            ||
-                                |                                           ||
-                                +-------------------------------------------+|
-                                                                             |
-                                (Common 3.3V Rail) --------------------------+
-
-```
+<img width="3600" height="2400" alt="schaltplan_solvis_sc2" src="https://github.com/user-attachments/assets/938aa09f-f56f-4d87-8a19-249ca4e86186" />
 
 ### 4.2 Wiring Table
 
