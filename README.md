@@ -45,6 +45,9 @@ The total cost for the hardware is approximately **€19.50** (including spare p
 
 ### 2.1 dixfedy ESP32 NodeMCU (30-Pin, USB-C, CP2102)
 
+<img width="1500" height="1500" alt="image" src="https://github.com/user-attachments/assets/8b22129a-b2bd-4d97-9981-bf3b47eda264" />
+
+
 * **Microcontroller:** Espressif ESP32-D0WD-V3 (Xtensa Dual-Core 32-bit LX6, up to 240 MHz).
 * **Memory:** 520 KB SRAM, 4 MB SPI Flash (SRAM1 configurable as IRAM in ESP-IDF for latency-free ISRs).
 * **Peripherals:** Hardware SPI2 (FSPI) Host/Slave Controller with DMA support.
@@ -60,6 +63,9 @@ The total cost for the hardware is approximately **€19.50** (including spare p
 
 
 ### 2.2 AYWHP TTL-to-RS485 / RS-422 Transceiver
+
+<img width="1500" height="1500" alt="image" src="https://github.com/user-attachments/assets/3ccc4dc0-da14-4b21-9e5c-374f8cfc4b51" />
+
 
 * **Transceiver IC:** Maxim MAX485 / SGM485 compatible differential bus driver.
 * **Special Feature:** Automatic hardware switching for transmit/receive.
